@@ -8,6 +8,13 @@ Oja is a next-generation digital asset platform built on Monad, designed to brid
 
 By leveraging Monad’s high-throughput, EVM-compatible execution layer, Oja solves the speed and cost bottlenecks traditional blockchains face when handling order-book mechanics and real-time asset settlement. Users gain access to instant trade execution, minimal gas fees, and deep liquidity for real-world and digital assets. Oja combines the compliance, asset diversity, and structure of traditional stock exchanges with the permissionless accessibility, self-custody, and transparency of decentralized finance.
 
+## Admin dashboard access
+
+The admin dashboard is gated. To get the **admin** role on your account so you can fully test issuance and admin flows, request access from:
+
+- X: [4k_mira](https://x.com/4k_mira)
+- Telegram: [Mira4Sol](https://t.me/Mira4Sol)
+
 ## Monad Testnet deployments
 
 Live protocol contracts on **Monad Testnet** (chain ID `10143`).
@@ -19,8 +26,8 @@ Explorer: [testnet.monadvision.com](https://testnet.monadvision.com) · RPC: `ht
 | OjaFactory | `0x8004CBD1dFc3635D3f24be8A665e181a5ADE72a0` | [View](https://testnet.monadvision.com/address/0x8004CBD1dFc3635D3f24be8A665e181a5ADE72a0) |
 | OjaPoolManager | `0x55D263705B110FF291B6117d4a25c231b2627f2A` | [View](https://testnet.monadvision.com/address/0x55D263705B110FF291B6117d4a25c231b2627f2A) |
 | MockUSDC | `0xe313b71279e1C970c79CE01ACfD47d59d1f12AdE` | [View](https://testnet.monadvision.com/address/0xe313b71279e1C970c79CE01ACfD47d59d1f12AdE) |
-| MockUniswapV3Factory | `0x3D7004eC4622a369962d48EdaF8B33432105f668` | [View](https://testnet.monadvision.com/address/0x3D7004eC4622a369962d48EdaF8B33432105f668) |
-| MockNonfungiblePositionManager | `0xfeb9BCaB27f49c58A3bC22f5997ba84c7EC0834d` | [View](https://testnet.monadvision.com/address/0xfeb9BCaB27f49c58A3bC22f5997ba84c7EC0834d) |
+| UniswapV3Factory | `0x3D7004eC4622a369962d48EdaF8B33432105f668` | [View](https://testnet.monadvision.com/address/0x3D7004eC4622a369962d48EdaF8B33432105f668) |
+| NonfungiblePositionManager | `0xfeb9BCaB27f49c58A3bC22f5997ba84c7EC0834d` | [View](https://testnet.monadvision.com/address/0xfeb9BCaB27f49c58A3bC22f5997ba84c7EC0834d) |
 | Deployer | `0x07dA2E346ef970135C206122CF3c8E2c5CaB2372` | [View](https://testnet.monadvision.com/address/0x07dA2E346ef970135C206122CF3c8E2c5CaB2372) |
 
 Machine-readable addresses: [`deployments/monad-testnet.json`](./deployments/monad-testnet.json)
@@ -37,9 +44,7 @@ Solidity source lives in [`oja-protocol/`](./oja-protocol):
 | `OjaToken` | ERC-20 representation of a tokenized asset (`USD` / `NGN` currency tag) |
 | `OjaPoolManager` | Admins and keepers add/remove liquidity and rebalance tick ranges |
 | `MockUSDC` | Testnet quote token (6 decimals) |
-| `MockUniswapV3` | Uniswap V3-compatible factory + position manager used on testnet |
-
-Official Uniswap V3 is not deployed on the current Monad testnet, so the deploy scripts use the included mocks.
+| `UniswapV3` | Uniswap V3 factory + position manager used for asset pools |
 
 ## Repository layout
 

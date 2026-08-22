@@ -4,6 +4,7 @@ import {
   createPublicClient,
   createWalletClient,
   defineChain,
+  fallback,
   formatUnits,
   http,
   parseUnits,
@@ -13,11 +14,33 @@ import {
 import { privateKeyToAccount } from "viem/accounts";
 import { env } from "../utils/env";
 
+const DEFAULT_RPC_FALLBACKS = [
+  "https://rpc-testnet.monadinfra.com",
+  "https://rpc.ankr.com/monad_testnet",
+];
+
+function rpcUrls(): string[] {
+  const extra = (process.env.MONAD_RPC_FALLBACKS ?? "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+  return [...new Set([env.MONAD_RPC_URL, ...extra, ...DEFAULT_RPC_FALLBACKS])];
+}
+
+function rpcTransport() {
+  const transports = rpcUrls().map((url) =>
+    http(url, { timeout: 20_000, retryCount: 3, retryDelay: 400 }),
+  );
+  return transports.length === 1 ? transports[0]! : fallback(transports);
+}
+
+const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000" as Address;
+
 const monadTestnet = defineChain({
   id: env.MONAD_CHAIN_ID,
   name: "Monad Testnet",
   nativeCurrency: { name: "MON", symbol: "MON", decimals: 18 },
-  rpcUrls: { default: { http: [env.MONAD_RPC_URL] } },
+  rpcUrls: { default: { http: rpcUrls() } },
   blockExplorers: {
     default: { name: "MonadVision", url: "https://testnet.monadvision.com" },
   },
@@ -173,7 +196,7 @@ function adminAccount() {
 export function getPublicClient() {
   return createPublicClient({
     chain: monadTestnet,
-    transport: http(env.MONAD_RPC_URL),
+    transport: rpcTransport(),
   });
 }
 
@@ -185,11 +208,31 @@ export function getWalletClient() {
   return createWalletClient({
     account,
     chain: monadTestnet,
-    transport: http(env.MONAD_RPC_URL),
+    transport: rpcTransport(),
   });
 }
 
+function isRpcTransportError(error: unknown): boolean {
+  const text =
+    error instanceof Error
+      ? `${error.name} ${error.message} ${error.cause ?? ""}`
+      : String(error);
+  return /fetch failed|HTTP request failed|Unable to connect|ECONNRESET|ETIMEDOUT|UND_ERR|socket hang up|network/i.test(
+    text,
+  );
+}
+
 function formatChainError(error: unknown): string {
+  const text =
+    error instanceof Error
+      ? `${error.name} ${error.message} ${error.cause ?? ""}`
+      : String(error);
+  if (/insufficient funds|insufficient balance/i.test(text)) {
+    return "The factory admin wallet needs more testnet MON for gas. Fund it from https://faucet.monad.xyz and try again.";
+  }
+  if (isRpcTransportError(error) || /fetch failed|HTTP request failed|viem@/i.test(text)) {
+    return "Monad RPC dropped the request. Wait a few seconds and try launching again.";
+  }
   if (error instanceof BaseError) {
     const revert = error.walk((err) => err instanceof ContractFunctionRevertedError);
     if (revert instanceof ContractFunctionRevertedError) {
@@ -198,6 +241,33 @@ function formatChainError(error: unknown): string {
     return error.shortMessage || error.message;
   }
   return error instanceof Error ? error.message : "On-chain call failed";
+}
+
+async function sleep(ms: number) {
+  await new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function readFactory<TFunctionName extends "tokenBySymbol" | "tokenToPool">(
+  publicClient: ReturnType<typeof getPublicClient>,
+  functionName: TFunctionName,
+  args: TFunctionName extends "tokenBySymbol" ? readonly [string] : readonly [Address],
+): Promise<Address> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      return (await publicClient.readContract({
+        address: (env.OJA_FACTORY_ADDRESS || ZERO_ADDRESS) as Address,
+        abi: factoryAbi,
+        functionName,
+        args: args as never,
+      })) as Address;
+    } catch (error) {
+      lastError = error;
+      if (!isRpcTransportError(error) || attempt === 3) break;
+      await sleep(400 * (attempt + 1));
+    }
+  }
+  throw lastError;
 }
 
 const FALLBACK_GAS = 8_000_000n;
@@ -228,10 +298,17 @@ async function writeAsAdmin<
       publicClient.getBalance({ address: wallet.account.address }),
     ]);
     const padded = (estimatedGas * 130n) / 100n;
-    const affordable = gasPrice > 0n ? (balance * 85n) / 100n / gasPrice : FALLBACK_GAS;
-    const gas = [padded, FALLBACK_GAS, affordable].reduce((min, value) =>
-      value > 21000n && value < min ? value : min,
-    FALLBACK_GAS);
+    const budget = (balance * 85n) / 100n;
+    const maxGas = gasPrice > 0n ? budget / gasPrice : FALLBACK_GAS;
+    const gas = [padded, FALLBACK_GAS, maxGas].reduce(
+      (min, value) => (value > 21_000n && value < min ? value : min),
+      FALLBACK_GAS,
+    );
+    if (gasPrice * gas > balance) {
+      throw new Error(
+        "The factory admin wallet needs more testnet MON for gas. Fund it from https://faucet.monad.xyz and try again.",
+      );
+    }
 
     const hash = await wallet.writeContract({
       account: wallet.account,
@@ -241,6 +318,7 @@ async function writeAsAdmin<
       args: params.args as never,
       type: "legacy",
       gas,
+      gasPrice,
     });
     const receipt = await publicClient.waitForTransactionReceipt({ hash });
     if (receipt.status !== "success") {
@@ -291,7 +369,6 @@ function sqrtPriceToHuman(sqrtPriceX96: bigint, decimals0: number, decimals1: nu
   return Number(num / den) / 1e18;
 }
 
-const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000" as Address;
 const MONAD_MAINNET_USDC = "0x754704Bc059F8C67012fEd69BC8A327a5aafb603" as Address;
 
 export type CashToken = {
@@ -406,47 +483,36 @@ export const chainService = {
     const seedHuman = params.usdcSeedHuman ?? String(Math.min(100_000, Math.max(1_000, Number(params.supplyHuman) * 0.1 || 1_000)));
     const usdcSeed = parseUnits(seedHuman, 6);
 
-    const existing = await publicClient.readContract({
-      address: this.factory,
-      abi: factoryAbi,
-      functionName: "tokenBySymbol",
-      args: [params.symbol],
-    });
-    if (existing !== "0x0000000000000000000000000000000000000000") {
-      throw new Error(`Symbol ${params.symbol} already launched on-chain`);
+    try {
+      const existing = await readFactory(publicClient, "tokenBySymbol", [params.symbol]);
+      if (existing !== "0x0000000000000000000000000000000000000000") {
+        throw new Error(`Symbol ${params.symbol} already launched on-chain`);
+      }
+
+      const hash = await writeAsAdmin({
+        address: this.factory,
+        abi: factoryAbi,
+        functionName: "launchAsset",
+        args: [
+          params.name,
+          params.symbol,
+          params.currency,
+          supplyRaw,
+          usdcSeed,
+          LAUNCH_POOL_FEE,
+          0n,
+          LAUNCH_TICK_LOWER,
+          LAUNCH_TICK_UPPER,
+        ],
+      });
+
+      const token = await readFactory(publicClient, "tokenBySymbol", [params.symbol]);
+      const pool = await readFactory(publicClient, "tokenToPool", [token]);
+
+      return { token, pool, txHash: hash, supplyRaw };
+    } catch (error) {
+      throw new Error(formatChainError(error));
     }
-
-    const hash = await writeAsAdmin({
-      address: this.factory,
-      abi: factoryAbi,
-      functionName: "launchAsset",
-      args: [
-        params.name,
-        params.symbol,
-        params.currency,
-        supplyRaw,
-        usdcSeed,
-        LAUNCH_POOL_FEE,
-        0n,
-        LAUNCH_TICK_LOWER,
-        LAUNCH_TICK_UPPER,
-      ],
-    });
-
-    const token = await publicClient.readContract({
-      address: this.factory,
-      abi: factoryAbi,
-      functionName: "tokenBySymbol",
-      args: [params.symbol],
-    });
-    const pool = await publicClient.readContract({
-      address: this.factory,
-      abi: factoryAbi,
-      functionName: "tokenToPool",
-      args: [token],
-    });
-
-    return { token, pool, txHash: hash, supplyRaw };
   },
 
   async mint(token: Address, to: Address, amountHuman: string): Promise<Hex> {

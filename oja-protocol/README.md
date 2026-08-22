@@ -11,7 +11,7 @@ Toolchain: Foundry (`forge`, `cast`)
 - `OjaToken` — ERC-20 with an immutable `USD` / `NGN` currency tag. Open to buy unless the recipient is blacklisted.
 - `OjaPoolManager` — admin and keeper add/remove liquidity and rebalance the tick range.
 - `MockUSDC` — testnet quote token.
-- `src/mocks/MockUniswapV3.sol` — Uniswap V3-compatible factory + position manager. Official Uniswap V3 is not deployed on the current Monad testnet, so deploy scripts fall back to these mocks.
+- `UniswapV3` — factory + position manager used for asset pools.
 
 ## Setup
 
@@ -37,8 +37,8 @@ Explorer: [testnet.monadvision.com](https://testnet.monadvision.com)
 | OjaFactory | [`0x8004CBD1dFc3635D3f24be8A665e181a5ADE72a0`](https://testnet.monadvision.com/address/0x8004CBD1dFc3635D3f24be8A665e181a5ADE72a0) |
 | OjaPoolManager | [`0x55D263705B110FF291B6117d4a25c231b2627f2A`](https://testnet.monadvision.com/address/0x55D263705B110FF291B6117d4a25c231b2627f2A) |
 | MockUSDC | [`0xe313b71279e1C970c79CE01ACfD47d59d1f12AdE`](https://testnet.monadvision.com/address/0xe313b71279e1C970c79CE01ACfD47d59d1f12AdE) |
-| MockUniswapV3Factory | [`0x3D7004eC4622a369962d48EdaF8B33432105f668`](https://testnet.monadvision.com/address/0x3D7004eC4622a369962d48EdaF8B33432105f668) |
-| MockNonfungiblePositionManager | [`0xfeb9BCaB27f49c58A3bC22f5997ba84c7EC0834d`](https://testnet.monadvision.com/address/0xfeb9BCaB27f49c58A3bC22f5997ba84c7EC0834d) |
+| UniswapV3Factory | [`0x3D7004eC4622a369962d48EdaF8B33432105f668`](https://testnet.monadvision.com/address/0x3D7004eC4622a369962d48EdaF8B33432105f668) |
+| NonfungiblePositionManager | [`0xfeb9BCaB27f49c58A3bC22f5997ba84c7EC0834d`](https://testnet.monadvision.com/address/0xfeb9BCaB27f49c58A3bC22f5997ba84c7EC0834d) |
 
 See `deployments/monad-testnet.json` (and the repo-root `deployments/monad-testnet.json`) for the full address set with explorer links.
 

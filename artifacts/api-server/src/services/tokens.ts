@@ -231,7 +231,10 @@ export const tokensService = {
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : "On-chain launch failed";
-      throw new AppError(message, "CHAIN_ERROR", 502);
+      const friendly = /fetch failed|HTTP request failed|viem@/i.test(message)
+        ? "Monad RPC dropped the request. Wait a few seconds and try launching again."
+        : message;
+      throw new AppError(friendly, "CHAIN_ERROR", 502);
     }
 
     const [row] = await db

@@ -2,7 +2,7 @@ module.exports = {
   apps: [
     {
       name: 'oja',
-      script: 'npm run start',
+      script: 'pnpm start',
       //      instances: "max",
       autorestart: true,
       env: {
