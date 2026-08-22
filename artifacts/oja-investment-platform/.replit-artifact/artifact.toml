@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Oja Investment Platform"
+description = "A premium digital asset investment platform for African investors to explore, understand, and manage tokenized Nigerian equities, US equities, fixed income, and real-world investment opportunities."
+version = "1.0.0"
+id = "artifacts/oja-investment-platform"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24838
+
+[services.development]
+run = "pnpm --filter @workspace/oja-investment-platform run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/oja-investment-platform", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/oja-investment-platform/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24838"
+BASE_PATH = "/"
