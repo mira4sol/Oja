@@ -21,7 +21,7 @@ const typeLabel: Record<WalletHolding['assetType'], Asset['type']> = {
   real_world_assets: 'Real-world assets',
 }
 
-function toAsset(holding: WalletHolding): Asset {
+function toAsset(holding: WalletHolding, fxUsdNgn?: number): Asset {
   return {
     id: holding.tokenId,
     symbol: holding.symbol,
@@ -32,6 +32,7 @@ function toAsset(holding: WalletHolding): Asset {
       holding.currency,
       holding.priceNgn != null ? String(holding.priceNgn) : null,
       holding.priceUsd != null ? String(holding.priceUsd) : null,
+      fxUsdNgn,
     ),
     return: '',
     description: holding.description ?? '',
@@ -72,7 +73,7 @@ export default function Wallet() {
   const holdings = snapshot?.holdings ?? []
   const allocation = snapshot?.allocation ?? []
   const cash = snapshot?.cash
-  const selectedAsset = selected ? toAsset(selected) : null
+  const selectedAsset = selected ? toAsset(selected, snapshot?.fxUsdNgn) : null
 
   return (
     <div className="page">
@@ -219,6 +220,7 @@ export default function Wallet() {
                         holding.currency,
                         holding.priceNgn != null ? String(holding.priceNgn) : null,
                         holding.priceUsd != null ? String(holding.priceUsd) : null,
+                        snapshot?.fxUsdNgn,
                       )}
                     </span>
                     <button

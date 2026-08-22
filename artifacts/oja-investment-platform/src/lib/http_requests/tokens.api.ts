@@ -23,6 +23,8 @@ export type ApiToken = {
   targetPriceNgn?: string | null
   targetPriceUsd?: string | null
   targetPriceUpdatedAt?: string | null
+  livePriceNgn?: string | null
+  livePriceUsd?: string | null
 }
 
 export type LaunchTokenBody = {

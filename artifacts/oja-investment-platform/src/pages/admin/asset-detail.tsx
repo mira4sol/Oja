@@ -60,7 +60,7 @@ export default function AdminAssetDetail({ params: routeParams }: { params?: { i
       const next = await tokensAPI.setPrice(token.id, price.trim())
       setToken(next)
       setPrice(nativeTargetValue(next.currency, next.targetPriceNgn, next.targetPriceUsd) || price)
-      setNote('Target saved. The keeper will rebalance the pool toward this mark. Investors still see the live pool.')
+      setNote('Target saved. The market now shows this mark; the keeper will rebalance the pool toward it.')
     } catch (error) {
       const mapped = applyApiFormError(error, 'Could not save the target price.')
       setPriceError(mapped.fields.price ?? '')
@@ -96,7 +96,8 @@ export default function AdminAssetDetail({ params: routeParams }: { params?: { i
   }
 
   const naira = token.currency === 'ngn'
-  const live = livePriceLabel(token.currency, token.priceNgn, token.priceUsd)
+  const listed = livePriceLabel(token.currency, token.priceNgn, token.priceUsd, token.fxUsdNgn)
+  const live = livePriceLabel(token.currency, token.livePriceNgn, token.livePriceUsd, token.fxUsdNgn)
   const target = nativeTargetLabel(token.currency, token.targetPriceNgn, token.targetPriceUsd)
 
   return (
@@ -127,9 +128,9 @@ export default function AdminAssetDetail({ params: routeParams }: { params?: { i
           </div>
         </div>
         <div className="token-hero-live">
-          <span className="label">Live pool</span>
-          <strong>{live}</strong>
-          <span>What investors see. Read from the on-chain USDC pool{token.fxUsdNgn ? `, converted at ₦${token.fxUsdNgn}/USD` : ''}.</span>
+          <span className="label">Listed mark</span>
+          <strong>{listed}</strong>
+          <span>What the market shows. NGN from the listing{token.fxUsdNgn ? `, USD at ₦${token.fxUsdNgn}/USD` : ''}.</span>
         </div>
       </section>
 
@@ -137,12 +138,12 @@ export default function AdminAssetDetail({ params: routeParams }: { params?: { i
         <section className="card card-pad token-quote">
           <span className="label">Naira</span>
           <strong>{formatNgn(token.priceNgn) ?? '—'}</strong>
-          <p>Live NGX-style mark from the pool, for you and for the market.</p>
+          <p>Listed NGN mark from the token record. This is what the market shows.</p>
         </section>
         <section className="card card-pad token-quote">
           <span className="label">USDC</span>
           <strong>{formatUsd(token.priceUsd) ?? '—'}</strong>
-          <p>The pool is always quoted against MockUSDC. This is the on-chain price.</p>
+          <p>USD equivalent of that NGN mark{token.fxUsdNgn ? ` at ₦${token.fxUsdNgn}/USD` : ''}.</p>
         </section>
       </div>
 
@@ -164,7 +165,9 @@ export default function AdminAssetDetail({ params: routeParams }: { params?: { i
               <strong>{value}</strong>
             </div>
           ))}
-          <p className="token-note">The admin target never appears in the investor market. Only this live pool does.</p>
+          <p className="token-note">
+            Pool mark {live}. The keeper steers the pool toward the listed NGN (or USD) target.
+          </p>
         </section>
 
         <section className="card card-pad">

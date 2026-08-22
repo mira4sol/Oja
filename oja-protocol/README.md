@@ -30,15 +30,17 @@ forge test -vvv
 
 ## Live on Monad Testnet (chain 10143)
 
+Explorer: [testnet.monadvision.com](https://testnet.monadvision.com)
+
 | Contract | Address |
 | --- | --- |
-| OjaFactory | [`0xb1A57dE210b26332f5799f6000c07316336786d3`](https://testnet.monadvision.com/address/0xb1A57dE210b26332f5799f6000c07316336786d3) |
-| OjaPoolManager | [`0x0F648Cd1BF682C26c7ecE1a12cF3E892BA90639f`](https://testnet.monadvision.com/address/0x0F648Cd1BF682C26c7ecE1a12cF3E892BA90639f) |
-| MockUSDC | [`0x1C8eDeD846DFc61966706C97C168555742636B22`](https://testnet.monadvision.com/address/0x1C8eDeD846DFc61966706C97C168555742636B22) |
-| oMTN token | [`0x890564d9Ff37f0c94107f7370dbf8BD832A808c3`](https://testnet.monadvision.com/address/0x890564d9Ff37f0c94107f7370dbf8BD832A808c3) |
-| oMTN / USDC pool | [`0xdfE8A21F7938E664A6f2cbE71Be6e6d1F6616b62`](https://testnet.monadvision.com/address/0xdfE8A21F7938E664A6f2cbE71Be6e6d1F6616b62) |
+| OjaFactory | [`0x8004CBD1dFc3635D3f24be8A665e181a5ADE72a0`](https://testnet.monadvision.com/address/0x8004CBD1dFc3635D3f24be8A665e181a5ADE72a0) |
+| OjaPoolManager | [`0x55D263705B110FF291B6117d4a25c231b2627f2A`](https://testnet.monadvision.com/address/0x55D263705B110FF291B6117d4a25c231b2627f2A) |
+| MockUSDC | [`0xe313b71279e1C970c79CE01ACfD47d59d1f12AdE`](https://testnet.monadvision.com/address/0xe313b71279e1C970c79CE01ACfD47d59d1f12AdE) |
+| MockUniswapV3Factory | [`0x3D7004eC4622a369962d48EdaF8B33432105f668`](https://testnet.monadvision.com/address/0x3D7004eC4622a369962d48EdaF8B33432105f668) |
+| MockNonfungiblePositionManager | [`0xfeb9BCaB27f49c58A3bC22f5997ba84c7EC0834d`](https://testnet.monadvision.com/address/0xfeb9BCaB27f49c58A3bC22f5997ba84c7EC0834d) |
 
-See `deployments/monad-testnet.json` for the full address set.
+See `deployments/monad-testnet.json` (and the repo-root `deployments/monad-testnet.json`) for the full address set with explorer links.
 
 ## Deploy to Monad testnet
 

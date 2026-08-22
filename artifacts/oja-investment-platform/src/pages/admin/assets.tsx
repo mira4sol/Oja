@@ -33,7 +33,7 @@ function toAdminAsset(token: ApiToken): AdminAsset {
     name: token.name,
     category: token.category ?? '',
     type: typeLabel[token.assetType],
-    price: livePriceLabel(token.currency, token.priceNgn, token.priceUsd),
+    price: livePriceLabel(token.currency, token.priceNgn, token.priceUsd, token.fxUsdNgn),
     return: token.totalSupply,
     description: token.description ?? '',
     risk: 'Moderate',

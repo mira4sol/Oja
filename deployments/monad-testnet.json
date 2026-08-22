@@ -1,0 +1,37 @@
+{
+  "network": "monad-testnet",
+  "chainId": 10143,
+  "rpc": "https://testnet-rpc.monad.xyz",
+  "explorer": "https://testnet.monadvision.com",
+  "explorerAlt": "https://testnet.monadscan.com",
+  "faucet": "https://faucet.monad.xyz",
+  "deployer": "0x07dA2E346ef970135C206122CF3c8E2c5CaB2372",
+  "contracts": {
+    "OjaFactory": {
+      "address": "0x8004CBD1dFc3635D3f24be8A665e181a5ADE72a0",
+      "source": "oja-protocol/src/OjaFactory.sol",
+      "explorer": "https://testnet.monadvision.com/address/0x8004CBD1dFc3635D3f24be8A665e181a5ADE72a0"
+    },
+    "OjaPoolManager": {
+      "address": "0x55D263705B110FF291B6117d4a25c231b2627f2A",
+      "source": "oja-protocol/src/OjaPoolManager.sol",
+      "explorer": "https://testnet.monadvision.com/address/0x55D263705B110FF291B6117d4a25c231b2627f2A"
+    },
+    "MockUSDC": {
+      "address": "0xe313b71279e1C970c79CE01ACfD47d59d1f12AdE",
+      "source": "oja-protocol/src/MockUSDC.sol",
+      "explorer": "https://testnet.monadvision.com/address/0xe313b71279e1C970c79CE01ACfD47d59d1f12AdE"
+    },
+    "MockUniswapV3Factory": {
+      "address": "0x3D7004eC4622a369962d48EdaF8B33432105f668",
+      "source": "oja-protocol/src/mocks/MockUniswapV3.sol",
+      "explorer": "https://testnet.monadvision.com/address/0x3D7004eC4622a369962d48EdaF8B33432105f668"
+    },
+    "MockNonfungiblePositionManager": {
+      "address": "0xfeb9BCaB27f49c58A3bC22f5997ba84c7EC0834d",
+      "source": "oja-protocol/src/mocks/MockUniswapV3.sol",
+      "explorer": "https://testnet.monadvision.com/address/0xfeb9BCaB27f49c58A3bC22f5997ba84c7EC0834d"
+    }
+  },
+  "notes": "Current Monad Testnet deployment used by the API and web app. Factory supports mint/burn/swap. Tokenized assets launched after this deploy are created by OjaFactory and are not listed here."
+}

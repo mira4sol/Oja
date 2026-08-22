@@ -62,6 +62,25 @@ function splitTargetPrice(currency: "ngn" | "usd", priceHuman: string) {
   return { priceUsd: formatQuote(value, 6), priceNgn: null as string | null };
 }
 
+/** Listed mark from the DB, with the other currency filled in via FX. */
+function listedMarks(row: DbToken, fx: number) {
+  const nativeNgn = row.currency === "ngn" ? Number(row.priceNgn) : NaN;
+  const nativeUsd = row.currency === "usd" ? Number(row.priceUsd) : NaN;
+  const targetNgn =
+    Number.isFinite(nativeNgn) && nativeNgn > 0
+      ? nativeNgn
+      : Number.isFinite(nativeUsd) && nativeUsd > 0
+        ? nativeUsd * fx
+        : null;
+  const targetUsd =
+    Number.isFinite(nativeUsd) && nativeUsd > 0
+      ? nativeUsd
+      : Number.isFinite(nativeNgn) && nativeNgn > 0 && fx > 0
+        ? nativeNgn / fx
+        : null;
+  return { targetNgn, targetUsd };
+}
+
 export function toPublicToken(row: DbToken) {
   return {
     id: row.id,
@@ -107,16 +126,19 @@ async function liveQuotes(row: DbToken) {
 
 export async function toQuotedToken(row: DbToken, includeTarget: boolean) {
   const { liveUsd, liveNgn, fx } = await liveQuotes(row);
+  const listed = listedMarks(row, fx);
   return {
     ...toPublicToken(row),
-    priceNgn: liveNgn,
-    priceUsd: liveUsd,
+    priceNgn: listed.targetNgn != null ? formatQuote(listed.targetNgn, 4) : liveNgn,
+    priceUsd: listed.targetUsd != null ? formatQuote(listed.targetUsd, 6) : liveUsd,
     fxUsdNgn: fx,
     ...(includeTarget
       ? {
           targetPriceNgn: row.currency === "ngn" ? asQuote(row.priceNgn) : null,
           targetPriceUsd: row.currency === "usd" ? asQuote(row.priceUsd) : null,
           targetPriceUpdatedAt: row.priceUpdatedAt,
+          livePriceNgn: liveNgn,
+          livePriceUsd: liveUsd,
         }
       : {}),
   };
@@ -164,18 +186,7 @@ export const tokensService = {
       tokens: rows
         .filter((row) => row.tokenAddress && (row.priceUsd || row.priceNgn))
         .map((row) => {
-          const nativeNgn = row.currency === "ngn" ? Number(row.priceNgn) : NaN;
-          const nativeUsd = row.currency === "usd" ? Number(row.priceUsd) : NaN;
-          const targetUsd = Number.isFinite(nativeUsd) && nativeUsd > 0
-            ? nativeUsd
-            : Number.isFinite(nativeNgn) && nativeNgn > 0
-              ? nativeNgn / fx
-              : null;
-          const targetNgn = Number.isFinite(nativeNgn) && nativeNgn > 0
-            ? nativeNgn
-            : Number.isFinite(nativeUsd) && nativeUsd > 0
-              ? nativeUsd * fx
-              : null;
+          const { targetNgn, targetUsd } = listedMarks(row, fx);
           return {
             symbol: row.symbol,
             currency: row.currency,

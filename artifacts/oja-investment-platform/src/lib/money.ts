@@ -29,9 +29,21 @@ export function formatTokenAmount(value?: number | string | null) {
   return n.toLocaleString(undefined, { maximumFractionDigits: digits })
 }
 
-export function livePriceLabel(currency: 'ngn' | 'usd', priceNgn?: string | null, priceUsd?: string | null) {
-  const ngn = formatNgn(priceNgn)
-  const usd = formatUsd(priceUsd)
+export function livePriceLabel(
+  currency: 'ngn' | 'usd',
+  priceNgn?: string | null,
+  priceUsd?: string | null,
+  fxUsdNgn?: number | null,
+) {
+  const fx = Number(fxUsdNgn)
+  const ngnN = Number(priceNgn)
+  const usdN = Number(priceUsd)
+  const hasNgn = priceNgn != null && priceNgn !== '' && Number.isFinite(ngnN) && ngnN > 0
+  const hasUsd = priceUsd != null && priceUsd !== '' && Number.isFinite(usdN) && usdN > 0
+  const mirroredNgn = hasNgn ? priceNgn : fx > 0 && hasUsd ? String(usdN * fx) : priceNgn
+  const mirroredUsd = hasUsd ? priceUsd : fx > 0 && hasNgn ? String(ngnN / fx) : priceUsd
+  const ngn = formatNgn(mirroredNgn)
+  const usd = formatUsd(mirroredUsd)
   if (currency === 'usd') {
     return [usd, ngn].filter(Boolean).join(' · ') || '—'
   }
