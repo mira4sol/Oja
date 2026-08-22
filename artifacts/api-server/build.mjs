@@ -56,6 +56,8 @@ async function buildAll() {
       "protobufjs",
       "onnxruntime-node",
       "@tensorflow/*",
+      "pg",
+      "@privy-io/node",
       "@prisma/client",
       "@mikro-orm/*",
       "@grpc/*",
