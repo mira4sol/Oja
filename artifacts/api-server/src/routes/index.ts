@@ -6,12 +6,14 @@ import meRouter from "./me";
 import tokensRouter from "./tokens";
 import usersRouter from "./users";
 import auditRouter from "./audit";
+import fxRouter from "./fx";
 import walletRouter from "./wallet";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(keeperRouter);
+router.use(fxRouter);
 router.use(privyAuth);
 router.use(meRouter);
 router.use(tokensRouter);

@@ -52,6 +52,8 @@ export type WalletSnapshot = {
   fxUsdNgn: number
   fxSource: string
   fxFetchedAt: string
+  usdcSpender: string | null
+  factoryAddress: string | null
   cash: WalletCash
   holdings: WalletHolding[]
   allocation: WalletAllocation[]

@@ -38,6 +38,7 @@ function toAsset(holding: WalletHolding): Asset {
     risk: 'Moderate',
     logoUrl: holding.logoUrl ?? undefined,
     tokenAddress: holding.tokenAddress,
+    currency: holding.currency,
   }
 }
 

@@ -38,6 +38,21 @@ export type LaunchTokenBody = {
   price: string
 }
 
+export type InvestQuote = {
+  tokenId: string
+  symbol: string
+  currency: 'ngn' | 'usd'
+  nativeAmount: string
+  usdcAmount: string
+  tokensOut: string
+  fxUsdNgn: number
+  fxSource: string
+  fxFetchedAt: string
+  usdcAddress: string
+  spender: string
+  factoryAddress: string
+}
+
 export const tokensAPI = {
   list: () => ojaFetchData<ApiToken[]>('/tokens', { method: 'GET' }),
   get: (id: string) => ojaFetchData<ApiToken>(`/tokens/${id}`, { method: 'GET' }),
@@ -62,8 +77,13 @@ export const tokensAPI = {
       body: JSON.stringify({ wallet, amount }),
     }),
   swap: (id: string, amount: string, recipient?: string) =>
-    ojaFetchData<{ txHash: string }>(`/tokens/${id}/swap`, {
+    ojaFetchData<InvestQuote & { txHash: string }>(`/tokens/${id}/swap`, {
       method: 'POST',
       body: JSON.stringify({ amount, recipient }),
     }),
+  quote: (id: string, amount: string) =>
+    ojaFetchData<InvestQuote>(`/tokens/${id}/quote?amount=${encodeURIComponent(amount)}`, {
+      method: 'GET',
+    }),
 }
+

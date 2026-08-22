@@ -1,9 +1,11 @@
 import { eq } from "drizzle-orm";
+import { parseUnits } from "viem";
 import { db, tokensTable, type DbToken, type DbUser } from "../db";
 import { AppError, ConflictError, NotFoundError, ValidationError } from "../types/errors";
 import { auditService } from "./audit";
 import { chainService } from "./chain";
 import { getUsdNgnRate } from "./fx";
+import { nativeToUsdcHuman, usdcToTokensHuman } from "./quote";
 
 const assetTypeMap = {
   "Nigerian equities": "nigerian_equities",
@@ -330,14 +332,71 @@ export const tokensService = {
     return toQuotedToken(updated, true);
   },
 
-  swapBuy: async (id: string, usdcAmount: string, recipient: string) => {
+  quoteBuy: async (id: string, nativeAmount: string) => {
     const row = await tokensService.getById(id);
     if (!row.tokenAddress) throw new ValidationError("Token is not on-chain yet.");
-    const txHash = await chainService.buyWithUsdc(
-      row.tokenAddress as `0x${string}`,
+    const fx = await getUsdNgnRate();
+    const usdcAmount = nativeToUsdcHuman(nativeAmount, row.currency, fx.rate);
+    let spender = chainService.factory as string;
+    try {
+      spender = chainService.adminAddress();
+    } catch {
+      // Admin key missing — client still needs a spender address for the approve UI.
+    }
+    return {
+      tokenId: row.id,
+      symbol: row.symbol,
+      currency: row.currency,
+      nativeAmount,
       usdcAmount,
-      recipient as `0x${string}`,
-    );
-    return { txHash, tokenAddress: row.tokenAddress, poolAddress: row.poolAddress };
+      tokensOut: usdcToTokensHuman(usdcAmount),
+      fxUsdNgn: fx.rate,
+      fxSource: fx.source,
+      fxFetchedAt: fx.fetchedAt,
+      usdcAddress: chainService.usdc,
+      spender,
+      factoryAddress: chainService.factory,
+    };
+  },
+
+  swapBuy: async (id: string, nativeAmount: string, investor: string) => {
+    const row = await tokensService.getById(id);
+    if (!row.tokenAddress) throw new ValidationError("Token is not on-chain yet.");
+    const quote = await tokensService.quoteBuy(id, nativeAmount);
+    const { balance, allowanceForAdmin } = await chainService.readUsdc(investor as `0x${string}`);
+    const needed = parseUnits(quote.usdcAmount, 6);
+    if (balance < needed) {
+      throw new ValidationError("Your USDC balance is too low for this order.", {
+        fields: { amount: "Your USDC balance is too low for this order." },
+      });
+    }
+    if (allowanceForAdmin < needed) {
+      throw new AppError(
+        "Approve USDC spending before investing.",
+        "USDC_APPROVAL_REQUIRED",
+        400,
+        {
+          spender: quote.spender,
+          usdc: quote.usdcAddress,
+          amount: needed.toString(),
+        },
+      );
+    }
+    let txHash;
+    try {
+      txHash = await chainService.buyWithUsdc(
+        row.tokenAddress as `0x${string}`,
+        quote.usdcAmount,
+        investor as `0x${string}`,
+      );
+    } catch (error) {
+      throw new AppError(error instanceof Error ? error.message : "Swap failed", "CHAIN_ERROR", 502);
+    }
+    return {
+      txHash,
+      tokenAddress: row.tokenAddress,
+      poolAddress: row.poolAddress,
+      ...quote,
+    };
   },
 };

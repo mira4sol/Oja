@@ -22,8 +22,21 @@ export const monad = defineChain({
   },
 })
 
+export const MONAD_TESTNET_CHAIN_ID = 10143
+export const MONAD_TESTNET_CAIP2 = `eip155:${MONAD_TESTNET_CHAIN_ID}` as const
+
+export function isMonadTestnetChain(chainId: string | number | undefined) {
+  if (chainId == null) return false
+  const value = String(chainId).toLowerCase()
+  return (
+    value === String(MONAD_TESTNET_CHAIN_ID) ||
+    value === MONAD_TESTNET_CAIP2 ||
+    value === '0x2797'
+  )
+}
+
 export const monadTestnet = defineChain({
-  id: 10143,
+  id: MONAD_TESTNET_CHAIN_ID,
   name: 'Monad Testnet',
   nativeCurrency: {
     name: 'Monad',

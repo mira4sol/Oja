@@ -11,6 +11,7 @@ export const PrivyContext = ({ children }: { children: React.ReactNode }) => {
     <PrivyProvider
       appId={ENV.PRIVY_APP_ID}
       config={{
+        // Embedded wallets and gas sponsorship are scoped to Monad testnet only.
         defaultChain: monadTestnet,
         supportedChains: [monadTestnet],
         embeddedWallets: {

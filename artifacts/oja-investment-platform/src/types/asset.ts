@@ -10,6 +10,7 @@ export type Asset = {
   risk: string;
   accent?: 'sand';
   logoUrl?: string;
+  currency?: 'ngn' | 'usd';
   tokenAddress?: string;
   factoryAddress?: string;
 };

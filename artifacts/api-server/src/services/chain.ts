@@ -97,6 +97,17 @@ const factoryAbi = [
   },
   {
     type: "function",
+    name: "buyFor",
+    stateMutability: "nonpayable",
+    inputs: [
+      { name: "token", type: "address" },
+      { name: "usdcAmount", type: "uint256" },
+      { name: "investor", type: "address" },
+    ],
+    outputs: [],
+  },
+  {
+    type: "function",
     name: "mockUSDC",
     stateMutability: "view",
     inputs: [],
@@ -128,6 +139,27 @@ const erc20Abi = [
     stateMutability: "view",
     inputs: [{ name: "account", type: "address" }],
     outputs: [{ type: "uint256" }],
+  },
+  {
+    type: "function",
+    name: "allowance",
+    stateMutability: "view",
+    inputs: [
+      { name: "owner", type: "address" },
+      { name: "spender", type: "address" },
+    ],
+    outputs: [{ type: "uint256" }],
+  },
+  {
+    type: "function",
+    name: "transferFrom",
+    stateMutability: "nonpayable",
+    inputs: [
+      { name: "from", type: "address" },
+      { name: "to", type: "address" },
+      { name: "amount", type: "uint256" },
+    ],
+    outputs: [{ type: "bool" }],
   },
 ] as const;
 
@@ -360,6 +392,7 @@ export const chainService = {
   usdc: cashToken().address,
   cash: cashToken(),
   chainId: env.MONAD_CHAIN_ID,
+  adminAddress: () => adminAccount().address,
 
   async launchAsset(params: {
     name: string;
@@ -463,8 +496,41 @@ export const chainService = {
     return { priceUsdPerToken };
   },
 
-  async buyWithUsdc(token: Address, usdcHuman: string, recipient: Address): Promise<Hex> {
+  async readUsdc(owner: Address): Promise<{ balance: bigint; allowanceForAdmin: bigint }> {
+    const publicClient = getPublicClient();
+    const spender = adminAccount().address;
+    const [balance, allowanceForAdmin] = await Promise.all([
+      publicClient.readContract({
+        address: this.usdc,
+        abi: erc20Abi,
+        functionName: "balanceOf",
+        args: [owner],
+      }),
+      publicClient.readContract({
+        address: this.usdc,
+        abi: erc20Abi,
+        functionName: "allowance",
+        args: [owner, spender],
+      }),
+    ]);
+    return { balance, allowanceForAdmin };
+  },
+
+  /**
+   * Collect USDC from the investor, then fill 1 USDC → 1 token from factory inventory.
+   * The deployed factory pulls from msg.sender, so we pull to the admin signer first.
+   * After a factory upgrade, switch this to `buyFor` so USDC never sits with admin.
+   */
+  async buyWithUsdc(token: Address, usdcHuman: string, investor: Address): Promise<Hex> {
     const usdcAmount = parseUnits(usdcHuman, 6);
+    const admin = adminAccount().address;
+
+    await writeAsAdmin({
+      address: this.usdc,
+      abi: erc20Abi,
+      functionName: "transferFrom",
+      args: [investor, admin, usdcAmount],
+    });
 
     await writeAsAdmin({
       address: this.usdc,
@@ -477,7 +543,7 @@ export const chainService = {
       address: this.factory,
       abi: factoryAbi,
       functionName: "swapExactUSDCForTokens",
-      args: [token, usdcAmount, recipient],
+      args: [token, usdcAmount, investor],
     });
   },
 };

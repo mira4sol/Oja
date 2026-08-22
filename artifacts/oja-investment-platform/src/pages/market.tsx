@@ -31,6 +31,7 @@ function toAsset(token: ApiToken): Asset {
     risk: 'Moderate',
     logoUrl: token.logoUrl ?? undefined,
     tokenAddress: token.tokenAddress ?? undefined,
+    currency: token.currency,
   }
 }
 

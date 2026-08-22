@@ -40,6 +40,8 @@ export type WalletSnapshot = {
   fxUsdNgn: number;
   fxSource: string;
   fxFetchedAt: string;
+  usdcSpender: string | null;
+  factoryAddress: string | null;
   cash: {
     symbol: string;
     name: string;
@@ -63,6 +65,15 @@ export type WalletSnapshot = {
   totals: { usd: number; ngn: number };
   unrecognized: string[];
 };
+
+function investSpender(): string | null {
+  try {
+    const address = chainService.adminAddress();
+    return address && address !== ZERO ? address : null;
+  } catch {
+    return null;
+  }
+}
 
 function asAddress(value: string): Address | null {
   return isAddress(value) ? (value as Address) : null;
@@ -159,6 +170,8 @@ export const walletService = {
       fxUsdNgn: fx.rate,
       fxSource: fx.source,
       fxFetchedAt: fx.fetchedAt,
+      usdcSpender: investSpender(),
+      factoryAddress: chainService.factory !== ZERO ? chainService.factory : null,
       cash: emptyCash(),
       holdings: [],
       allocation: [],
@@ -243,6 +256,8 @@ export const walletService = {
       fxUsdNgn: fx.rate,
       fxSource: fx.source,
       fxFetchedAt: fx.fetchedAt,
+      usdcSpender: investSpender(),
+      factoryAddress: chainService.factory !== ZERO ? chainService.factory : null,
       cash: cashRow,
       holdings,
       allocation: buildAllocation(holdings, cashRow.valueUsd, cashRow.valueNgn),

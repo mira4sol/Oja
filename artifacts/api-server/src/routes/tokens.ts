@@ -101,6 +101,21 @@ const swapSchema = z.object({
   recipient: evmAddress.optional(),
 });
 
+router.get("/tokens/:id/quote", async (req, res, next) => {
+  try {
+    const amount = String(req.query.amount ?? "").trim();
+    if (!/^\d+(\.\d+)?$/.test(amount) || Number(amount) <= 0) {
+      throw new ValidationError("Enter a positive amount.", {
+        fields: { amount: "Enter a positive amount." },
+      });
+    }
+    const quote = await tokensService.quoteBuy(String(req.params.id), amount);
+    res.json({ success: true, data: quote });
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.post("/tokens/:id/swap", validateBody(swapSchema), async (req, res, next) => {
   try {
     const recipient = req.body.recipient ?? req.user?.walletAddress;
