@@ -14,6 +14,7 @@ import {
   FileText,
   LayoutDashboard,
   LockKeyhole,
+  LogOut,
   Mail,
   Plus,
   Search,
@@ -141,6 +142,7 @@ function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         {children}
+        {location === '/settings' && <div className="settings-signout-shell"><div><strong>Sign out</strong><span>Leave your Oja account on this device.</span></div><button className="btn btn-signout" type="button" data-testid="button-sign-out"><LogOut size={15} /> Sign out</button></div>}
       </main>
       <nav className="mobile-nav" aria-label="Mobile navigation">
         {[...navItems.slice(0, 4), { href: '/settings', label: 'Settings', icon: Settings2 }].map((item) => {
@@ -363,9 +365,33 @@ function SettingToggle({ title, description, on, onClick, id }: { title: string;
   return <div className="setting-line"><div><strong>{title}</strong><p>{description}</p></div><button className={`toggle ${on ? 'on' : ''}`} onClick={onClick} aria-label={`Toggle ${title}`} data-testid={`toggle-${id}`} /></div>;
 }
 
+function Login() {
+  return (
+    <main className="login-page">
+      <div className="login-glow login-glow-one" />
+      <div className="login-glow login-glow-two" />
+      <section className="login-card reveal" aria-labelledby="login-title">
+        <div className="login-brand"><span className="brand-mark">oj</span><span className="brand-name">oja</span></div>
+        <div className="login-copy">
+          <div className="eyebrow">Personal wealth</div>
+          <h1 id="login-title">Welcome back.</h1>
+          <p>Continue to your considered view of wealth.</p>
+        </div>
+        <button className="btn btn-primary btn-block privy-button" data-testid="button-login-privy">
+          <span className="privy-mark">P</span>
+          Log in with Privy
+          <ArrowUpRight size={15} />
+        </button>
+        <div className="login-divider"><span>Secure access</span></div>
+        <p className="login-footnote">Your account is protected by Privy.</p>
+      </section>
+    </main>
+  );
+}
+
 function Router() {
   const [location] = useLocation();
-  return <ErrorBoundary resetKey={location}><AppShell><Switch><Route path="/" component={Overview} /><Route path="/market" component={Market} /><Route path="/wallet" component={Wallet} /><Route path="/activity" component={Activity} /><Route path="/documents" component={Documents} /><Route path="/settings" component={Settings} /><Route component={NotFound} /></Switch></AppShell></ErrorBoundary>;
+  return <ErrorBoundary resetKey={location}><Switch><Route path="/login" component={Login} /><Route><AppShell><Switch><Route path="/" component={Overview} /><Route path="/market" component={Market} /><Route path="/wallet" component={Wallet} /><Route path="/activity" component={Activity} /><Route path="/documents" component={Documents} /><Route path="/settings" component={Settings} /><Route component={NotFound} /></Switch></AppShell></Route></Switch></ErrorBoundary>;
 }
 
 function App() {

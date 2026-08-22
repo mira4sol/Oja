@@ -292,6 +292,11 @@ button { font: inherit; }
 .settings-section { max-width: 650px; }
 .settings-section h2 { margin: 0; color: #15132d; font-size: 18px; }
 .settings-section > p { margin: 7px 0 25px; color: #77738d; font-size: 12px; }
+.settings-signout-shell { max-width: 650px; margin: 18px 0 0 233px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 18px; border: 1px solid rgba(227,109,123,.2); border-radius: 16px; background: rgba(255,255,255,.58); }
+.settings-signout-shell strong { display: block; color: #15132d; font-size: 12px; }
+.settings-signout-shell span { display: block; margin-top: 5px; color: #77738d; font-size: 11px; }
+.btn-signout { color: #b55363; background: #fff0f2; }
+.btn-signout:hover { background: #ffe3e7; }
 .setting-line { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 18px 0; border-bottom: 1px solid #efedf7; }
 .setting-line strong { display: block; color: #15132d; font-size: 12px; font-weight: 600; }
 .setting-line p { margin: 4px 0 0; color: #77738d; font-size: 11px; line-height: 1.4; }
@@ -324,6 +329,23 @@ button { font: inherit; }
 .success-check { width: 58px; height: 58px; margin: 0 auto 17px; border-radius: 50%; display: grid; place-items: center; color: #36a878; background: #e2f4ed; }
 .success-state h2 { margin-bottom: 8px; }
 .modal-actions { display: flex; gap: 9px; justify-content: end; }
+.login-page { min-height: 100dvh; display: grid; place-items: center; position: relative; overflow: hidden; padding: 24px; background: #f5f4fb; }
+.login-page:before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 18% 18%, rgba(170,160,255,.42), transparent 32%), radial-gradient(circle at 85% 15%, rgba(255,205,223,.34), transparent 30%), radial-gradient(circle at 70% 90%, rgba(133,175,244,.22), transparent 34%); }
+.login-glow { position: absolute; border-radius: 50%; filter: blur(2px); pointer-events: none; }
+.login-glow-one { width: 400px; height: 400px; left: -190px; bottom: -170px; background: rgba(116,104,240,.13); }
+.login-glow-two { width: 340px; height: 340px; right: -150px; top: -130px; background: rgba(216,184,120,.1); }
+.login-card { position: relative; width: min(420px, 100%); padding: 42px; border: 1px solid rgba(255,255,255,.8); border-radius: 28px; background: rgba(255,255,255,.74); box-shadow: 0 28px 80px rgba(43,35,119,.13), inset 0 1px 0 white; backdrop-filter: blur(24px); }
+.login-brand { display: flex; align-items: center; gap: 10px; color: #171338; }
+.login-brand .brand-mark { background: #6256e8; color: white; }
+.login-brand .brand-name { font-size: 17px; }
+.login-copy { margin: 64px 0 30px; }
+.login-copy h1 { margin: 9px 0 8px; color: #15132d; font-size: 39px; letter-spacing: -.065em; line-height: 1; }
+.login-copy p { margin: 0; color: #77738d; font-size: 13px; }
+.privy-button { min-height: 50px; font-size: 13px; }
+.privy-mark { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; color: #6256e8; background: white; font: 700 12px var(--app-font-mono); }
+.login-divider { display: flex; align-items: center; gap: 12px; margin: 27px 0 17px; color: #aaa6b9; font: 9px var(--app-font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.login-divider:before, .login-divider:after { content: ""; height: 1px; flex: 1; background: #e7e4f0; }
+.login-footnote { margin: 0; color: #aaa6b9; text-align: center; font-size: 10px; }
 .delay-1 { animation-delay: .05s; } .delay-2 { animation-delay: .1s; } .delay-3 { animation-delay: .15s; } .delay-4 { animation-delay: .2s; }
 .reveal { animation: reveal .55s ease both; }
 @keyframes reveal { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
@@ -354,6 +376,7 @@ button { font: inherit; }
   .holding-row { grid-template-columns: 1.4fr .8fr auto; gap: 8px; }
   .holding-row > :nth-child(3), .holding-row > :nth-child(4) { display: none; }
   .settings-layout { grid-template-columns: 1fr; gap: 17px; }
+  .settings-signout-shell { margin-left: 0; }
   .settings-nav { display: flex; overflow-x: auto; }
   .settings-tab { flex: 0 0 auto; }
 }
@@ -375,4 +398,6 @@ button { font: inherit; }
   .doc-row { align-items: flex-start; }
   .doc-row .btn { padding: 0 10px; }
   .modal { padding: 21px; }
+  .login-card { padding: 30px 24px; }
+  .login-copy { margin-top: 54px; }
 }
