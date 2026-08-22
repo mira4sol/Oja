@@ -377,13 +377,13 @@ function Login() {
           <h1 id="login-title">Welcome back.</h1>
           <p>Continue to your considered view of wealth.</p>
         </div>
-        <button className="btn btn-primary btn-block privy-button" data-testid="button-login-privy">
-          <span className="privy-mark">P</span>
-          Log in with Privy
+        <button className="btn btn-primary btn-block login-button" data-testid="button-login">
+          <span className="login-mark">→</span>
+          Log in to Oja
           <ArrowUpRight size={15} />
         </button>
         <div className="login-divider"><span>Secure access</span></div>
-        <p className="login-footnote">Your account is protected by Privy.</p>
+        <p className="login-footnote">Protected access to your investment account.</p>
       </section>
     </main>
   );

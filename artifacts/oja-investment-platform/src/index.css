@@ -341,8 +341,8 @@ button { font: inherit; }
 .login-copy { margin: 64px 0 30px; }
 .login-copy h1 { margin: 9px 0 8px; color: #15132d; font-size: 39px; letter-spacing: -.065em; line-height: 1; }
 .login-copy p { margin: 0; color: #77738d; font-size: 13px; }
-.privy-button { min-height: 50px; font-size: 13px; }
-.privy-mark { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; color: #6256e8; background: white; font: 700 12px var(--app-font-mono); }
+.login-button { min-height: 50px; font-size: 13px; }
+.login-mark { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; color: #6256e8; background: white; font: 700 14px var(--app-font-mono); }
 .login-divider { display: flex; align-items: center; gap: 12px; margin: 27px 0 17px; color: #aaa6b9; font: 9px var(--app-font-mono); letter-spacing: .08em; text-transform: uppercase; }
 .login-divider:before, .login-divider:after { content: ""; height: 1px; flex: 1; background: #e7e4f0; }
 .login-footnote { margin: 0; color: #aaa6b9; text-align: center; font-size: 10px; }
